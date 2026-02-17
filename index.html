@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funny Sticker Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #FFB6C1, #87CEEB);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #FF69B4;
+            margin-bottom: 20px;
+        }
+        .templates {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .template {
+            background: #FFFACD;
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .template:hover {
+            transform: scale(1.05);
+            border-color: #FF69B4;
+        }
+        .template img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        #canvas {
+            border: 2px solid #FFFACD;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #FF69B4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            font-weight: 700;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        input[type="text"] {
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #87CEEB;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-laugh-squint"></i> Funny Sticker Builder</h1>
+        <p>Choose a template or start from scratch to create hilarious stickers!</p>
+        <div class="templates">
+            <div class="template" onclick="loadTemplate('blank')"><img src="images/blank.png" alt="Blank Template"><p>Blank</p></div>
+            <div class="template" onclick="loadTemplate('cat')"><img src="images/cat.png" alt="Cat Meme"><p>Cat Meme</p></div>
+            <div class="template" onclick="loadTemplate('pun')"><img src="images/pun.png" alt="Pun Template"><p>Pun</p></div>
+            <div class="template" onclick="loadTemplate('distracted')"><img src="images/distracted.png" alt="Distracted Boyfriend"><p>Distracted</p></div>
+        </div>
+        <canvas id="canvas" width="500" height="400"></canvas>
+        <div class="toolbar">
+            <input type="text" id="textInput" placeholder="Add funny text">
+            <button onclick="addText()">Add Text</button>
+            <button onclick="applyFilter('blur')">Blur</button>
+            <button onclick="downloadSticker()">Download Sticker</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = new fabric.Canvas('canvas');
+        canvas.setBackgroundColor('#FFFACD', canvas.renderAll.bind(canvas));
+
+        function loadTemplate(type) {
+            canvas.clear();
+            if (type === 'blank') {
+                canvas.setBackgroundColor('#FFFACD', canvas.renderAll.bind(canvas));
+            } else if (type === 'cat') {
+                fabric.Image.fromURL('images/cat.png', function(img) {
+                    img.scaleToWidth(400);
+                    canvas.add(img);
+                    canvas.add(new fabric.IText('Meow!', { left: 200, top: 150, fontFamily: 'Poppins', fill: '#FF69B4', fontSize: 24 }));
+                });
+            } else if (type === 'pun') {
+                canvas.setBackgroundColor('#87CEEB', canvas.renderAll.bind(canvas));
+                canvas.add(new fabric.IText('Insert Pun Here', { left: 150, top: 180, fontFamily: 'Poppins', fill: '#FF69B4', fontSize: 20 }));
+            } else if (type === 'distracted') {
+                fabric.Image.fromURL('images/distracted.png', function(img) {
+                    img.scaleToWidth(450);
+                    canvas.add(img);
+                });
+            }
+        }
+
+        function addText() {
+            const text = new fabric.IText(document.getElementById('textInput').value, {
+                left: 100,
+                top: 100,
+                fontFamily: 'Poppins',
+                fill: '#FF69B4',
+                fontSize: 24,
+                fontWeight: 'bold'
+            });
+            canvas.add(text);
+            document.getElementById('textInput').value = '';
+        }
+
+        function applyFilter(type) {
+            const obj = canvas.getActiveObject();
+            if (obj && obj.type === 'image') {
+                if (type === 'blur') {
+                    obj.filters.push(new fabric.Image.filters.Blur({ blur: 0.5 }));
+                    obj.applyFilters();
+                    canvas.renderAll();
+                }
+            }
+        }
+
+        function downloadSticker() {
+            const link = document.createElement('a');
+            link.download = 'funny-sticker.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+  </html>
